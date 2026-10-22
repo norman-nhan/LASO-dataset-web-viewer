@@ -120,12 +120,24 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(self.static_dir), **kwargs)
 
+    def end_headers(self):
+        # This reviewer often shares localhost with other development viewers.
+        # Never let the browser reuse another app's cached index.html/assets for
+        # this origin after servers are stopped and restarted.
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        self.send_header("X-LASO-Reviewer", "1")
+        super().end_headers()
+
     def do_GET(self):
         url = urlparse(self.path)
         if not url.path.startswith("/api/"):
             return super().do_GET()
         params = parse_qs(url.query)
         try:
+            if url.path == "/api/health":
+                return self._json({"app": "LASO Dataset Reviewer", "status": "ok"})
             split = params.get("split", ["val"])[0]
             if url.path == "/api/catalog":
                 payload = self.store.catalog(split)
@@ -146,7 +158,6 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 

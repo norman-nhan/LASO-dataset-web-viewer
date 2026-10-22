@@ -20,10 +20,15 @@ uv venv ~/.venv/laso_env --python 3.9
 
 ## Open the viewer
 ```bash
-. .venv/laso_env/bin/activate
+. ~/.venv/laso_env/bin/activate
 python server.py
 ```
 - Add `--dataset \path\to\dataset` to specify path to dataset
+- LASO uses <http://127.0.0.1:8080>. The separate mesh annotator uses port
+  `8090`; do not start it on `8080`.
+- If Chrome was previously showing the mesh annotator on port `8080`, reload
+  once with `Ctrl+Shift+R`. The LASO server disables browser caching so the
+  stale page will not recur.
 ## Controls
 
 - Drag to rotate the point cloud.
